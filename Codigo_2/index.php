@@ -8,34 +8,43 @@ $database = "atividade_8_questao_2";
 $conn = new mysqli($host, $user, $password, $database);
 
 if ($conn->connect_error) {
-    //  Erro o ponto e vírgula (;)
-    die("Erro na conexão: " . $conn->connect_error);
+    die("Erro ao conectar ao banco: " . $conn->connect_error);
 }
 
-// CADASTRAR
+// ===================================================
+// CADASTRAR PRODUTO
+// ===================================================
+
 if (isset($_POST['cadastrar'])) {
 
     $nome = $_POST['nome'];
-    $email = $_POST['email'];
+    $categoria = $_POST['categoria'];
+    $preco = $_POST['preco'];
+    $estoque = $_POST['estoque'];
 
-    $sql = "INSERT INTO usuarios (nome, email) VALUES (?, ?)";
+    $sql = "INSERT INTO produtos (nome, categoria, preco, estoque) VALUES (?, ?, ?, ?)";
     $stmt = $conn->prepare($sql);
 
-    $stmt->bind_param("ss", $nome, $email);
+    // Erro no "ssiid" 
+    $stmt->bind_param("ssdi", $nome, $categoria, $preco, $estoque);
     $stmt->execute();
 
     header("Location: index.php");
     exit;
 }
 
-// EXCLUIR
+// ===================================================
+// EXCLUIR PRODUTO
+// ===================================================
+
 if (isset($_GET['excluir'])) {
 
     $id = $_GET['excluir'];
 
-    $sql = "DELETE FROM usuarios WHERE id = ?";
+    $sql = "DELETE FROM produtos WHERE id = ?";
     $stmt = $conn->prepare($sql);
 
+    // Erro "i" (Integer)
     $stmt->bind_param("i", $id);
     $stmt->execute();
 
@@ -43,28 +52,44 @@ if (isset($_GET['excluir'])) {
     exit;
 }
 
-// EDITAR
-if (isset($_POST['editar'])) {
+// ===================================================
+// ATUALIZAR PRODUTO
+// ===================================================
+
+if (isset($_POST['atualizar'])) {
 
     $id = $_POST['id'];
     $nome = $_POST['nome'];
-    $email = $_POST['email'];
+    $categoria = $_POST['categoria'];
+    $preco = $_POST['preco'];
+    $estoque = $_POST['estoque'];
 
-    $sql = "UPDATE usuarios SET nome = ?, email = ? WHERE id = ?";
+    // Erro faltava o campo `estoque = ?` 
+    $sql = "UPDATE produtos SET nome = ?, categoria = ?, preco = ?, estoque = ? WHERE id = ?";
     $stmt = $conn->prepare($sql);
 
-    // Erro o ponto e vírgula ;
-    $stmt->bind_param("ssi", $nome, $email, $id);
+    $stmt->bind_param(
+        "ssdii",
+        $nome,
+        $categoria,
+        $preco,
+        $estoque,
+        $id
+    );
+
     $stmt->execute();
 
     header("Location: index.php");
     exit;
 }
 
-// BUSCAR USUÁRIOS
-$sql = "SELECT id, nome, email FROM usuarios ORDER BY id DESC";
+// ===================================================
+// BUSCAR PRODUTOS
+// ===================================================
 
-// Erro o ponto e vírgula ;
+$sql = "SELECT id, nome, categoria, preco, estoque FROM produtos ORDER BY id DESC";
+
+//Erro do sintax conn
 $resultado = $conn->query($sql);
 
 ?>
@@ -73,12 +98,13 @@ $resultado = $conn->query($sql);
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <title>CRUD de Usuários</title>
+    <title>CRUD de Produtos</title>
 </head>
 <body>
 
-    <h1>Cadastro de Usuários</h1>
+    <h1>Cadastro de Produtos</h1>
 
+    <!-- FORMULÁRIO DE CADASTRO -->
     <form method="POST">
 
         <label>Nome:</label>
@@ -86,39 +112,61 @@ $resultado = $conn->query($sql);
 
         <br><br>
 
-        <label>E-mail:</label>
-        <input type="email" name="email" required>
+        <label>Categoria:</label>
+        <input type="text" name="categoria" required>
+
+        <br><br>
+
+        <label>Preço:</label>
+        <input type="number" step="0.01" name="preco" required>
+
+        <br><br>
+
+        <label>Estoque:</label>
+        <input type="number" name="estoque" required>
 
         <br><br>
 
         <button type="submit" name="cadastrar">
-            Cadastrar
+            Cadastrar Produto
         </button>
 
     </form>
 
-    <h2>Usuários cadastrados</h2>
-    <table border="1">
+    <hr>
+
+    <!-- LISTAGEM -->
+    <h2>Produtos cadastrados</h2>
+
+    <table border="1" cellpadding="8">
         <tr>
             <th>ID</th>
             <th>Nome</th>
-            <th>E-mail</th>
+            <th>Categoria</th>
+            <th>Preço</th>
+            <th>Estoque</th>
             <th>Ações</th>
         </tr>
 
-        <?php while ($usuario = $resultado->fetch_assoc()) { ?>
+        <?php while ($produto = $resultado->fetch_assoc()) { ?>
         <tr>
             <td>
-                <?= $usuario['id'] ?>
+                <?= $produto['id'] ?>
             </td>
             <td>
-                <?= $usuario['nome'] ?>
+                <?= $produto['nome'] ?>
             </td>
             <td>
-                <?= $usuario['email'] ?>
+                <?= $produto['categoria'] ?>
             </td>
             <td>
-                <a href="index.php?excluir=<?= $usuario['id'] ?>">
+                R$ <?= number_format($produto['preco'], 2, ',', '.') ?>
+            </td>
+            <td>
+                <?= $produto['estoque'] ?>
+            </td>
+            <td>
+                <a href="index.php?excluir=<?= $produto['id'] ?>">
                     Excluir
                 </a>
             </td>
